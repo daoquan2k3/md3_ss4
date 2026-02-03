@@ -1,0 +1,49 @@
+package com.learn.project.md3_ss4.services;
+
+import com.learn.project.md3_ss4.dto.CourseCreateRequest;
+import com.learn.project.md3_ss4.dto.CourseUpdateRequest;
+import com.learn.project.md3_ss4.entities.Courses;
+import com.learn.project.md3_ss4.entities.Instructors;
+import com.learn.project.md3_ss4.repositories.CourseRepository;
+import com.learn.project.md3_ss4.repositories.InstructorRepository;
+import com.learn.project.md3_ss4.response.ApiResponse;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CourseService {
+
+    @Autowired
+    private CourseRepository courseRepository;
+
+    @Autowired
+    private InstructorRepository instructorRepository;
+
+    @Autowired
+    private ModelMapper modelMapper;
+
+    public ApiResponse<Courses> createCourse(CourseCreateRequest dto) {
+        Instructors instructor = instructorRepository.findById(dto.getInstructorId())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy giảng viên với ID: " + dto.getInstructorId()));
+        Courses course = modelMapper.map(dto, Courses.class);
+        course.setInstructors(instructor);
+        Courses savedCourse = courseRepository.save(course);
+        return new ApiResponse<>(true, "Tạo khóa học thành công", savedCourse);
+    }
+
+    public ApiResponse<Courses> updateCourse(Long id, CourseUpdateRequest dto) {
+        Courses existingCourse = courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy khóa học để cập nhật!"));
+
+        Instructors instructor = instructorRepository.findById(dto.getInstructorId())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy giảng viên!"));
+        modelMapper.map(dto, existingCourse);
+        existingCourse.setInstructors(instructor);
+        existingCourse.setId(id);
+
+        Courses updatedCourse = courseRepository.save(existingCourse);
+        return new ApiResponse<>(true, "Cập nhật khóa học thành công", updatedCourse);
+    }
+}
