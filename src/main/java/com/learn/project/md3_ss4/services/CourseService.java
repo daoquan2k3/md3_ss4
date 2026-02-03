@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class CourseService {
 
@@ -23,6 +25,11 @@ public class CourseService {
 
     @Autowired
     private ModelMapper modelMapper;
+
+    public ApiResponse<List<Courses>> getAllCourses() {
+        List<Courses> courses = courseRepository.findAll();
+        return new ApiResponse<>(true, "Lấy danh sách thành công", courses);
+    }
 
     public ApiResponse<Courses> createCourse(CourseCreateRequest dto) {
         Instructors instructor = instructorRepository.findById(dto.getInstructorId())

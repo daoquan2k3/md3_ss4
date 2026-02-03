@@ -10,12 +10,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/courses")
 public class CourseController {
 
     @Autowired
     private CourseService courseService;
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<Courses>>> getAllCourses() {
+        return ResponseEntity.ok(courseService.getAllCourses());
+    }
+
     @PostMapping
     public ResponseEntity<ApiResponse<Courses>> create(@RequestBody CourseCreateRequest request) {
         ApiResponse<Courses> response = courseService.createCourse(request);
