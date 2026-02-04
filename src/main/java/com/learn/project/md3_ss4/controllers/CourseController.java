@@ -4,8 +4,12 @@ import com.learn.project.md3_ss4.dto.CourseCreateRequest;
 import com.learn.project.md3_ss4.dto.CourseUpdateRequest;
 import com.learn.project.md3_ss4.entities.Courses;
 import com.learn.project.md3_ss4.response.ApiResponse;
+import com.learn.project.md3_ss4.response.CourseResponse;
+import com.learn.project.md3_ss4.response.PageResponse;
 import com.learn.project.md3_ss4.services.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,5 +39,17 @@ public class CourseController {
             @PathVariable Long id, @RequestBody CourseUpdateRequest request) {
         ApiResponse<Courses> response = courseService.updateCourse(id, request);
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<ApiResponse<PageResponse<CourseResponse>>> getPagedCourses(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "ASC") Sort.Direction direction) {
+
+        PageResponse<CourseResponse> data = courseService.getPagedCourses(page, size, sortBy, direction);
+
+        return ResponseEntity.ok(ApiResponse.success(data));
     }
 }
